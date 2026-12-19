@@ -1,0 +1,112 @@
+
+@import "tailwindcss";
+
+/* =========================================
+   GLOBAL APPLICATION THEME
+========================================= */
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   WORKFOLIO PUBLIC PORTFOLIO THEME
+========================================= */
+
+/* Default: Light theme */
+
+.portfolio-theme {
+  --portfolio-bg: #F5F3EE;
+  --portfolio-surface: #FFFFFF;
+  --portfolio-surface-secondary: #EEECE6;
+
+  --portfolio-text: #25251F;
+  --portfolio-muted: #686860;
+
+  --portfolio-border: #E5E1D8;
+
+  --portfolio-accent: #356AE6;
+  --portfolio-accent-hover: #2856C5;
+
+  --portfolio-radius: 16px;
+
+  background-color: var(--portfolio-bg);
+  color: var(--portfolio-text);
+
+  min-height: 100vh;
+  color-scheme: light;
+}
+
+/* Dark theme */
+
+.portfolio-theme[data-theme="dark"] {
+  --portfolio-bg: #15171C;
+  --portfolio-surface: #22252D;
+  --portfolio-surface-secondary: #292D36;
+
+  --portfolio-text: #F5F5F5;
+  --portfolio-muted: #B8BBC5;
+
+  --portfolio-border: #343741;
+
+  --portfolio-accent: #7C9FFF;
+  --portfolio-accent-hover: #9BB4FF;
+
+  color-scheme: dark;
+}
+
+/* Shared portfolio styling */
+
+.portfolio-theme a {
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.portfolio-theme ::selection {
+  background-color: var(--portfolio-accent);
+  color: white;
+}
+
+@keyframes technology-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.tech-marquee {
+  animation: technology-marquee 35s linear infinite;
+}
+
+.tech-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee {
+    animation: none;
+  }
+}
