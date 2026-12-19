@@ -1,5 +1,7 @@
+
 import "dotenv/config";
-import { prisma } from "../src/lib/prisma";
+import { Pool } from "pg";
+import { randomUUID } from "node:crypto";
 
 const technologyGroups: Record<string, string[]> = {
   "Programming Language": [
@@ -103,25 +105,59 @@ async function main() {
     );
   }
 
-  for (const technology of technologies) {
-    await prisma.technology.upsert({
-      where: { slug: technology.slug },
-      update: {
-        name: technology.name,
-        category: technology.category,
-      },
-      create: technology,
-    });
+  const connectionString = process.env.DIRECT_URL;
+
+  if (!connectionString) {
+    throw new Error("DIRECT_URL is not configured");
   }
 
-  console.log(`Successfully seeded ${technologies.length} technologies.`);
+  const pool = new Pool({
+    connectionString,
+    connectionTimeoutMillis: 15000,
+    max: 1,
+  });
+
+  try {
+    for (const technology of technologies) {
+      await pool.query(
+        `
+          INSERT INTO technology (
+            id,
+            name,
+            slug,
+            category,
+            "updatedAt"
+          )
+          VALUES ($1, $2, $3, $4, NOW())
+          ON CONFLICT (slug)
+          DO UPDATE SET
+            name = EXCLUDED.name,
+            category = EXCLUDED.category,
+            "updatedAt" = NOW()
+        `,
+        [
+          randomUUID(),
+          technology.name,
+          technology.slug,
+          technology.category,
+        ]
+      );
+    }
+
+    const result = await pool.query(
+      'SELECT COUNT(*)::int AS total FROM technology'
+    );
+
+    console.log(
+      `Successfully seeded ${technologies.length} technologies.`
+    );
+    console.log(`Total technologies in database: ${result.rows[0].total}`);
+  } finally {
+    await pool.end();
+  }
 }
 
-main()
-  .catch((error) => {
-    console.error("Technology seeding failed:", error);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().catch((error) => {
+  console.error("Technology seeding failed:", error);
+  process.exitCode = 1;
+});
